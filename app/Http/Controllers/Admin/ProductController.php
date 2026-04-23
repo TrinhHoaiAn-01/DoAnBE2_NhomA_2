@@ -34,6 +34,8 @@ class ProductController extends Controller
                 ? Product::query()->find($request->integer('product'))
                 : null,
             'search' => $search,
+            'productCount' => Product::query()->count(),
+            'lowStockCount' => Product::query()->where('stock', '<=', 10)->count(),
         ]);
     }
 
