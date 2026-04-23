@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -52,7 +53,7 @@ class CategoryController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
-        Category::query()->create([
+        $category = Category::query()->create([
             'name' => $data['name'],
             'slug' => Str::slug($data['name']),
             'description' => $data['description'] ?? null,
@@ -60,6 +61,8 @@ class CategoryController extends Controller
             'sort_order' => $data['sort_order'] ?? 0,
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
+
+        ActivityLogger::log($request->user(), 'create_category', 'category', $category->id, 'Tạo danh mục mới');
 
         return to_route('admin.categories.index')->with('status', 'Đã tạo danh mục mới.');
     }
@@ -83,12 +86,18 @@ class CategoryController extends Controller
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
 
+        ActivityLogger::log($request->user(), 'update_category', 'category', $category->id, 'Cập nhật danh mục '.$category->name);
+
         return to_route('admin.categories.index')->with('status', 'Đã cập nhật danh mục.');
     }
 
     public function destroy(Category $category): RedirectResponse
     {
+        $id = $category->id;
+        $name = $category->name;
         $category->delete();
+
+        ActivityLogger::log(request()->user(), 'delete_category', 'category', $id, 'Xóa danh mục '.$name);
 
         return to_route('admin.categories.index')->with('status', 'Đã xóa danh mục.');
     }

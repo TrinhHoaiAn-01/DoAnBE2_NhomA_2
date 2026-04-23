@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -42,6 +43,8 @@ class OrderController extends Controller
             'status' => $data['status'],
             'note' => $data['note'] ?? $order->note,
         ]);
+
+        ActivityLogger::log($request->user(), 'update_order', 'order', $order->id, 'Cập nhật đơn '.$order->order_number.' sang '.$order->status);
 
         return to_route('admin.orders.index')->with('status', 'Đã cập nhật trạng thái đơn hàng.');
     }
