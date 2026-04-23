@@ -9,6 +9,16 @@
                 <p class="text-secondary mb-4">
                     Ban hien tai dang o dot mo phong tien do xay dung. Nhom bat dau tu quan tri danh muc de tao nen du lieu cho cac man hinh san pham va mua hang.
                 </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <div class="soft-surface rounded-4 px-3 py-2">
+                        <div class="small text-secondary">Danh muc dang hien thi</div>
+                        <div class="fs-4 fw-bold">{{ $activeCategoryCount }}</div>
+                    </div>
+                    <div class="soft-surface rounded-4 px-3 py-2">
+                        <div class="small text-secondary">Tong danh muc</div>
+                        <div class="fs-4 fw-bold">{{ $categories->count() }}</div>
+                    </div>
+                </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-primary" href="{{ route('admin.categories.index') }}">Mo quan tri danh muc</a>
                 </div>
