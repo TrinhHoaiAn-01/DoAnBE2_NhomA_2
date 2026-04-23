@@ -31,6 +31,21 @@
                 </div>
                 <p class="text-secondary">{{ $product->description }}</p>
 
+                <div class="row row-cols-2 g-3 mb-4">
+                    <div class="col">
+                        <div class="soft-surface rounded-4 p-3">
+                            <div class="small text-secondary">Danh muc</div>
+                            <div class="fw-semibold">{{ $product->category?->name }}</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="soft-surface rounded-4 p-3">
+                            <div class="small text-secondary">Thuong hieu</div>
+                            <div class="fw-semibold">{{ $product->brand ?: 'Dang cap nhat' }}</div>
+                        </div>
+                    </div>
+                </div>
+
                 <form class="mt-4" method="post" action="{{ route('cart.store', $product) }}">
                     @csrf
                     <input type="hidden" name="quantity" value="1">
