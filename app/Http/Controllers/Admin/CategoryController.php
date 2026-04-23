@@ -13,14 +13,32 @@ class CategoryController extends Controller
 {
     public function index(Request $request): View
     {
+        $search = trim((string) $request->string('search'));
+        $status = $request->string('status')->toString();
+
+        $categories = Category::query()
+            ->withCount('products')
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($nested) use ($search): void {
+                    $nested
+                        ->where('name', 'like', "%{$search}%")
+                        ->orWhere('slug', 'like', "%{$search}%");
+                });
+            })
+            ->when($status !== '', function ($query) use ($status): void {
+                $query->where('is_active', $status === 'active');
+            })
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
         return view('admin.categories.index', [
-            'categories' => Category::query()
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->get(),
+            'categories' => $categories,
             'editing' => $request->filled('category')
                 ? Category::query()->find($request->integer('category'))
                 : null,
+            'search' => $search,
+            'status' => $status,
         ]);
     }
 
@@ -43,7 +61,7 @@ class CategoryController extends Controller
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
 
-        return to_route('admin.categories.index')->with('status', 'Da tao danh muc moi.');
+        return to_route('admin.categories.index')->with('status', 'Đã tạo danh mục mới.');
     }
 
     public function update(Request $request, Category $category): RedirectResponse
@@ -65,13 +83,13 @@ class CategoryController extends Controller
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
 
-        return to_route('admin.categories.index')->with('status', 'Da cap nhat danh muc.');
+        return to_route('admin.categories.index')->with('status', 'Đã cập nhật danh mục.');
     }
 
     public function destroy(Category $category): RedirectResponse
     {
         $category->delete();
 
-        return to_route('admin.categories.index')->with('status', 'Da xoa danh muc.');
+        return to_route('admin.categories.index')->with('status', 'Đã xóa danh mục.');
     }
 }
