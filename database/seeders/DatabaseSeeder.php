@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -134,6 +135,18 @@ class DatabaseSeeder extends Seeder
                     'quantity' => 1,
                     'unit_price' => $product->price,
                     'line_total' => $product->price,
+                ]
+            );
+        }
+
+        $admin = User::query()->where('email', 'trinhhoaia03@gmail.com')->first();
+
+        if ($admin) {
+            ActivityLog::query()->updateOrCreate(
+                ['action' => 'seed_admin_login', 'target_type' => 'user', 'target_id' => $admin->id],
+                [
+                    'user_id' => $admin->id,
+                    'description' => 'Tao du lieu log mau cho admin',
                 ]
             );
         }

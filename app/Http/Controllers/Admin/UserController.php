@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -46,6 +47,8 @@ class UserController extends Controller
         ]);
 
         $user->update($data);
+
+        ActivityLogger::log($request->user(), 'update_user', 'user', $user->id, 'Cap nhat thong tin tai khoan '.$user->email);
 
         return to_route('admin.users.index')->with('status', 'Da cap nhat thong tin nguoi dung.');
     }

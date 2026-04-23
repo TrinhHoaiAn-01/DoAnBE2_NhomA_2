@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -43,10 +44,12 @@ class ProductController extends Controller
     {
         $data = $this->validateProduct($request);
 
-        Product::query()->create($data + [
+        $product = Product::query()->create($data + [
             'slug' => Str::slug($data['name']),
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
+
+        ActivityLogger::log($request->user(), 'create_product', 'product', $product->id, 'Tao san pham '.$product->name);
 
         return to_route('admin.products.index')->with('status', 'Da them san pham moi.');
     }
@@ -60,12 +63,18 @@ class ProductController extends Controller
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
 
+        ActivityLogger::log($request->user(), 'update_product', 'product', $product->id, 'Cap nhat san pham '.$product->name);
+
         return to_route('admin.products.index')->with('status', 'Da cap nhat san pham.');
     }
 
     public function destroy(Product $product): RedirectResponse
     {
+        $id = $product->id;
+        $name = $product->name;
         $product->delete();
+
+        ActivityLogger::log(request()->user(), 'delete_product', 'product', $id, 'Xoa san pham '.$name);
 
         return to_route('admin.products.index')->with('status', 'Da xoa san pham.');
     }
