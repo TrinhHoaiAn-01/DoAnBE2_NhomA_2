@@ -46,6 +46,12 @@ class ProductController extends Controller
     {
         return view('products.show', [
             'product' => $product->load('category'),
+            'relatedProducts' => Product::query()
+                ->where('is_active', true)
+                ->where('category_id', $product->category_id)
+                ->whereKeyNot($product->id)
+                ->limit(3)
+                ->get(),
         ]);
     }
 }
