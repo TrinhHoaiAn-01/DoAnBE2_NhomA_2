@@ -23,6 +23,13 @@
                 </nav>
             </aside>
             <main class="col-lg-9 col-xl-10 p-4 p-lg-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <div class="small text-secondary">Dang dang nhap</div>
+                        <div class="fw-semibold">{{ auth()->user()->name }}{{ auth()->user()->role?->name ? ' - '.auth()->user()->role->name : '' }}</div>
+                    </div>
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('home') }}">Ve giao dien khach</a>
+                </div>
                 @include('partials.flash')
                 @yield('content')
             </main>
