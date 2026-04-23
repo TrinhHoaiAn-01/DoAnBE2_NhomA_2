@@ -26,6 +26,8 @@ class OrderController extends Controller
                 ? Order::query()->with('items')->find($request->integer('order'))
                 : null,
             'status' => $status,
+            'pendingCount' => Order::query()->where('status', 'pending')->count(),
+            'shippingCount' => Order::query()->where('status', 'shipping')->count(),
         ]);
     }
 
@@ -41,6 +43,6 @@ class OrderController extends Controller
             'note' => $data['note'] ?? $order->note,
         ]);
 
-        return to_route('admin.orders.index')->with('status', 'Da cap nhat trang thai don hang.');
+        return to_route('admin.orders.index')->with('status', 'Đã cập nhật trạng thái đơn hàng.');
     }
 }

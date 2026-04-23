@@ -1,109 +1,135 @@
-@extends('layouts.admin', ['title' => 'NeoMart Admin - Don hang'])
+@extends('layouts.admin', ['title' => '4.13. Quản trị đơn hàng'])
+
+@section('admin-search-placeholder', 'Tìm mã đơn, khách hàng...')
 
 @section('content')
-    <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start mb-4">
-        <div>
-            <p class="text-uppercase text-secondary small fw-semibold mb-2">Quan tri don hang</p>
-            <h1 class="h2 fw-bold mb-1">Don hang can xu ly</h1>
-            <p class="text-secondary mb-0">Theo doi don cho xac nhan, dang chuan bi va da giao tren mot man hinh.</p>
-        </div>
-    </div>
+    @php
+        $statusLabels = [
+            'pending' => 'Chờ xác nhận',
+            'processing' => 'Chờ đóng gói',
+            'shipping' => 'Đang giao',
+            'completed' => 'Hoàn tất',
+            'cancelled' => 'Đã hủy',
+        ];
+        $statusClasses = [
+            'pending' => 'status-warn',
+            'processing' => 'status-warn',
+            'shipping' => 'status-ok',
+            'completed' => 'status-ok',
+            'cancelled' => 'status-bad',
+        ];
+    @endphp
 
-    <div class="surface rounded-4 p-3 p-lg-4 mb-4">
-        <form class="row g-3 align-items-end">
-            <div class="col-lg-9">
-                <label class="form-label" for="status">Loc theo trang thai</label>
-                <select class="form-select" id="status" name="status">
-                    <option value="">Tat ca</option>
-                    @foreach (['pending' => 'Cho xac nhan', 'processing' => 'Dang chuan bi', 'shipping' => 'Dang giao', 'completed' => 'Hoan tat', 'cancelled' => 'Da huy'] as $value => $label)
+    <div class="toolbar rounded p-3 mb-3">
+        <form class="row g-3 align-items-center">
+            <div class="col-md-4">
+                <select class="form-select" name="status">
+                    <option value="">Tất cả trạng thái</option>
+                    @foreach ($statusLabels as $value => $label)
                         <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="col-lg-3 d-flex gap-2">
-                <button class="btn btn-primary flex-grow-1" type="submit">Ap dung</button>
-                <a class="btn btn-outline-secondary" href="{{ route('admin.orders.index') }}">Bo loc</a>
+            <div class="col-md-2">
+                <button class="btn btn-light border w-100" type="submit">Lọc</button>
+            </div>
+            <div class="col-md-2">
+                <a class="btn btn-outline-primary w-100" href="{{ route('admin.orders.index') }}">Bỏ lọc</a>
+            </div>
+            <div class="col-md-4 text-md-end small text-secondary">
+                Chờ xác nhận {{ $pendingCount }} | Đang giao {{ $shippingCount }}
             </div>
         </form>
     </div>
 
     <div class="row g-4">
-        <div class="col-xl-7">
-            <div class="surface rounded-4 p-4 h-100">
+        <main class="col-xl-7">
+            <section class="surface p-4">
+                <h2 class="section-title">Đơn hàng cần xử lý</h2>
                 <div class="table-responsive">
-                    <table class="table align-middle mb-0">
+                    <table class="table mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Ma don</th>
-                                <th>Khach hang</th>
-                                <th>Thanh toan</th>
-                                <th>Trang thai</th>
+                                <th>Mã đơn</th>
+                                <th>Khách</th>
+                                <th>Trạng thái</th>
+                                <th>Thanh toán</th>
+                                <th>Tổng</th>
                                 <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($orders as $order)
                                 <tr>
-                                    <td>
-                                        <div class="fw-semibold">{{ $order->order_number }}</div>
-                                        <div class="small text-secondary">{{ $order->created_at?->format('d/m/Y H:i') }}</div>
-                                    </td>
+                                    <td>{{ $order->order_number }}</td>
                                     <td>
                                         <div>{{ $order->recipient_name }}</div>
                                         <div class="small text-secondary">{{ $order->phone }}</div>
                                     </td>
                                     <td>
-                                        <div class="text-capitalize">{{ $order->payment_method }}</div>
-                                        <div class="small text-secondary">{{ number_format((float) $order->total, 0, ',', '.') }}đ</div>
+                                        <span class="status-pill {{ $statusClasses[$order->status] ?? 'status-warn' }}">
+                                            {{ $statusLabels[$order->status] ?? strtoupper($order->status) }}
+                                        </span>
                                     </td>
+                                    <td>{{ $order->payment_method === 'bank' ? 'Đã thanh toán' : 'COD' }}</td>
+                                    <td>{{ number_format((float) $order->total, 0, ',', '.') }}&dstrok;</td>
                                     <td>
-                                        <span class="badge text-bg-light border">{{ $order->status }}</span>
-                                    </td>
-                                    <td class="text-end">
-                                        <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.orders.index', ['order' => $order->id]) }}">Xem</a>
+                                        <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.orders.index', ['order' => $order->id, 'status' => $status ?: null]) }}">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-secondary py-4">Chua co don hang nao.</td>
+                                    <td colspan="6" class="text-center text-secondary py-4">Chưa có đơn hàng nào.</td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <div class="col-xl-5">
-            <div class="surface rounded-4 p-4">
-                <h2 class="h4 fw-bold mb-3">{{ $editing ? 'Cap nhat don hang' : 'Chon don hang de xem' }}</h2>
-
-                @if ($editing)
-                    <div class="soft-surface rounded-4 p-3 mb-4">
-                        <div class="fw-semibold">{{ $editing->order_number }}</div>
-                        <div class="small text-secondary">{{ $editing->recipient_name }} - {{ $editing->address }}</div>
+            <section class="surface rounded p-4 mt-4">
+                <h2 class="section-title">Đơn cần ưu tiên</h2>
+                @forelse ($orders->take(3) as $order)
+                    <div class="d-flex justify-content-between border-bottom py-2">
+                        <span>{{ $order->order_number }} - {{ $order->recipient_name }}</span>
+                        <span class="small text-secondary">{{ $statusLabels[$order->status] ?? strtoupper($order->status) }}</span>
                     </div>
+                @empty
+                    <div class="text-secondary">Không có đơn ưu tiên nào.</div>
+                @endforelse
+            </section>
+        </main>
 
-                    <div class="mb-4">
-                        @foreach ($editing->items as $item)
-                            <div class="d-flex justify-content-between border-bottom py-2 gap-3">
-                                <div>
-                                    <div class="fw-semibold">{{ $item->product_name }}</div>
-                                    <div class="small text-secondary">SL {{ $item->quantity }}</div>
-                                </div>
-                                <strong>{{ number_format((float) $item->line_total, 0, ',', '.') }}đ</strong>
-                            </div>
-                        @endforeach
-                    </div>
+        <aside class="col-xl-5">
+            @if ($editing)
+                <section class="surface rounded p-4 mb-3">
+                    <h2 class="section-title">Thông tin khách hàng</h2>
+                    <p class="mb-1 fw-bold">{{ $editing->recipient_name }}</p>
+                    <p class="text-secondary mb-1">{{ $editing->phone }}</p>
+                    <p class="text-secondary mb-0">{{ $editing->address }}</p>
+                </section>
 
-                    <form method="post" action="{{ route('admin.orders.update', $editing) }}">
+                <section class="surface rounded p-4 mb-3">
+                    <h2 class="section-title">Sản phẩm trong đơn</h2>
+                    @foreach ($editing->items as $item)
+                        <div class="d-flex justify-content-between border-bottom py-2">
+                            <span>{{ $item->product_name }} x{{ $item->quantity }}</span>
+                            <strong>{{ number_format((float) $item->line_total, 0, ',', '.') }}&dstrok;</strong>
+                        </div>
+                    @endforeach
+                </section>
+
+                <section class="surface rounded p-4">
+                    <h2 class="section-title">Cập nhật trạng thái</h2>
+                    <form method="post" action="{{ route('admin.orders.update', $editing) }}" class="mt-3">
                         @csrf
                         @method('put')
 
                         <div class="mb-3">
-                            <label class="form-label" for="status_update">Trang thai</label>
-                            <select class="form-select @error('status') is-invalid @enderror" id="status_update" name="status" required>
-                                @foreach (['pending' => 'Cho xac nhan', 'processing' => 'Dang chuan bi', 'shipping' => 'Dang giao', 'completed' => 'Hoan tat', 'cancelled' => 'Da huy'] as $value => $label)
+                            <select class="form-select @error('status') is-invalid @enderror" name="status" required>
+                                @foreach ($statusLabels as $value => $label)
                                     <option value="{{ $value }}" @selected(old('status', $editing->status) === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
@@ -111,22 +137,24 @@
                         </div>
 
                         <div class="mb-4">
-                            <label class="form-label" for="note">Ghi chu van hanh</label>
-                            <textarea class="form-control @error('note') is-invalid @enderror" id="note" name="note" rows="4">{{ old('note', $editing->note) }}</textarea>
+                            <textarea class="form-control @error('note') is-invalid @enderror" name="note" rows="4" placeholder="Ghi chú vận hành">{{ old('note', $editing->note) }}</textarea>
                             @error('note')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
                         <div class="d-flex gap-2">
-                            <button class="btn btn-primary" type="submit">Cap nhat don</button>
-                            <a class="btn btn-outline-secondary" href="{{ route('admin.orders.index') }}">Dong</a>
+                            <button class="btn btn-primary" type="submit">Cập nhật đơn</button>
+                            <a class="btn btn-outline-secondary" href="{{ route('admin.orders.index', ['status' => $status ?: null]) }}">Đóng</a>
                         </div>
                     </form>
-                @else
-                    <div class="soft-surface rounded-4 p-3 text-secondary">
-                        Chon mot don hang o bang ben trai de xem chi tiet san pham, thong tin giao hang va cap nhat trang thai.
-                    </div>
-                @endif
-            </div>
-        </div>
+                </section>
+            @else
+                <section class="surface rounded p-4">
+                    <h2 class="section-title">Xử lý đơn hàng</h2>
+                    <p class="text-secondary mb-0">
+                        Chọn một đơn hàng ở bảng bên trái để xem thông tin giao hàng, chi tiết sản phẩm và cập nhật trạng thái vận hành.
+                    </p>
+                </section>
+            @endif
+        </aside>
     </div>
 @endsection
