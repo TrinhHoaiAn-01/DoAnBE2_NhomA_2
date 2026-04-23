@@ -18,7 +18,7 @@ class CheckoutController extends Controller
         $cart = collect(session('cart', []));
 
         if ($cart->isEmpty() && ! session()->has('last_order_id')) {
-            return to_route('cart.index')->withErrors(['cart' => 'Gio hang dang trong, chua the dat hang.']);
+            return to_route('cart.index')->withErrors(['cart' => 'Giỏ hàng đang trống, chưa thể đặt hàng.']);
         }
 
         return view('checkout.show', [
@@ -36,7 +36,31 @@ class CheckoutController extends Controller
         $cart = collect(session('cart', []));
 
         if ($cart->isEmpty()) {
-            return to_route('cart.index')->withErrors(['cart' => 'Gio hang dang trong, chua the dat hang.']);
+            return to_route('cart.index')->withErrors(['cart' => 'Giỏ hàng đang trống, chưa thể đặt hàng.']);
+        }
+
+        $sessionCart = session('cart', []);
+
+        foreach ($cart as $item) {
+            $product = Product::query()->find($item['product_id']);
+
+            if (! $product || $product->stock === 0) {
+                unset($sessionCart[$item['product_id']]);
+                session(['cart' => $sessionCart]);
+
+                return to_route('cart.index')->withErrors([
+                    'cart' => 'Có sản phẩm đã hết hàng. Giỏ hàng đã được cập nhật lại.',
+                ]);
+            }
+
+            if ($product->stock < $item['quantity']) {
+                $sessionCart[$item['product_id']]['quantity'] = $product->stock;
+                session(['cart' => $sessionCart]);
+
+                return to_route('cart.index')->withErrors([
+                    'cart' => 'Tồn kho vừa thay đổi. Vui lòng kiểm tra lại giỏ hàng trước khi đặt.',
+                ]);
+            }
         }
 
         $data = $request->validate([
@@ -68,10 +92,6 @@ class CheckoutController extends Controller
             foreach ($cart as $item) {
                 $product = Product::query()->findOrFail($item['product_id']);
 
-                if ($product->stock < $item['quantity']) {
-                    abort(422, 'Ton kho khong du de tao don hang.');
-                }
-
                 OrderItem::query()->create([
                     'order_id' => $order->id,
                     'product_id' => $product->id,
@@ -91,6 +111,6 @@ class CheckoutController extends Controller
         session()->forget('cart');
         session(['last_order_id' => $order->id]);
 
-        return to_route('checkout.show')->with('status', 'Da tao don hang thanh cong.');
+        return to_route('checkout.show')->with('status', 'Đã tạo đơn hàng thành công.');
     }
 }
