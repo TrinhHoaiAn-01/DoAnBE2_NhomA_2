@@ -71,6 +71,12 @@
                                 </div>
                                 <span class="small text-secondary">SKU {{ $product->sku }}</span>
                             </div>
+                            <form class="mt-3" method="post" action="{{ route('cart.store', $product) }}">
+                                @csrf
+                                <button class="btn btn-primary w-100" type="submit" @disabled($product->stock === 0)>
+                                    {{ $product->stock === 0 ? 'Het hang' : 'Them vao gio hang' }}
+                                </button>
+                            </form>
                         </article>
                     </div>
                 @empty
