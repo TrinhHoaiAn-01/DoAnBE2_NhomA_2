@@ -15,6 +15,16 @@
             <div class="d-flex align-items-center gap-2 ms-auto">
                 <a class="btn btn-outline-secondary btn-sm" href="{{ route('home') }}">Trang chu</a>
                 <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.categories.index') }}">Quan tri danh muc</a>
+                @auth
+                    <span class="small text-secondary d-none d-lg-inline">Xin chao, {{ auth()->user()->name }}</span>
+                    <form method="post" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="btn btn-outline-dark btn-sm" type="submit">Dang xuat</button>
+                    </form>
+                @else
+                    <a class="btn btn-outline-dark btn-sm" href="{{ route('login') }}">Dang nhap</a>
+                    <a class="btn btn-primary btn-sm" href="{{ route('register') }}">Dang ky</a>
+                @endauth
             </div>
         </div>
     </nav>
