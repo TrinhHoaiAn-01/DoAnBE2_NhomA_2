@@ -64,6 +64,21 @@ class DatabaseSeeder extends Seeder
         );
 
         foreach ([
+            ['name' => 'Nguyen Minh Anh', 'email' => 'minhanh@example.com', 'phone' => '0912345679'],
+            ['name' => 'Tran Quoc Bao', 'email' => 'quocbao@example.com', 'phone' => '0908222333'],
+            ['name' => 'Le Thu Ha', 'email' => 'thuha@example.com', 'phone' => '0933456789'],
+        ] as $demoUser) {
+            User::query()->updateOrCreate(
+                ['email' => $demoUser['email']],
+                $demoUser + [
+                    'role_id' => Role::query()->where('code', 'customer')->value('id'),
+                    'status' => 'active',
+                    'password' => 'password',
+                ]
+            );
+        }
+
+        foreach ([
             ['name' => 'Thuc pham', 'icon' => 'fa-apple-whole', 'sort_order' => 1],
             ['name' => 'Do uong', 'icon' => 'fa-bottle-water', 'sort_order' => 2],
             ['name' => 'My pham', 'icon' => 'fa-spray-can-sparkles', 'sort_order' => 3],
@@ -139,6 +154,37 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        $secondUser = User::query()->where('email', 'minhanh@example.com')->first();
+        $secondProduct = Product::query()->skip(1)->first();
+
+        if ($secondUser && $secondProduct) {
+            $order = Order::query()->updateOrCreate(
+                ['order_number' => 'NM260423002'],
+                [
+                    'user_id' => $secondUser->id,
+                    'recipient_name' => $secondUser->name,
+                    'phone' => $secondUser->phone ?? '0912345679',
+                    'address' => '45 Le Van Viet, Thu Duc',
+                    'payment_method' => 'bank',
+                    'status' => 'processing',
+                    'subtotal' => $secondProduct->price * 2,
+                    'shipping_fee' => 18000,
+                    'total' => ($secondProduct->price * 2) + 18000,
+                ]
+            );
+
+            OrderItem::query()->updateOrCreate(
+                ['order_id' => $order->id, 'product_id' => $secondProduct->id],
+                [
+                    'product_name' => $secondProduct->name,
+                    'sku' => $secondProduct->sku,
+                    'quantity' => 2,
+                    'unit_price' => $secondProduct->price,
+                    'line_total' => $secondProduct->price * 2,
+                ]
+            );
+        }
+
         $admin = User::query()->where('email', 'trinhhoaia03@gmail.com')->first();
 
         if ($admin) {
@@ -147,6 +193,14 @@ class DatabaseSeeder extends Seeder
                 [
                     'user_id' => $admin->id,
                     'description' => 'Tao du lieu log mau cho admin',
+                ]
+            );
+
+            ActivityLog::query()->updateOrCreate(
+                ['action' => 'seed_order_review', 'target_type' => 'order', 'target_id' => Order::query()->where('order_number', 'NM260423002')->value('id')],
+                [
+                    'user_id' => $admin->id,
+                    'description' => 'Xem va kiem tra don hang demo dang xu ly',
                 ]
             );
         }
