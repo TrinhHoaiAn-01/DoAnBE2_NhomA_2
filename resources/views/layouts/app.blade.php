@@ -19,8 +19,10 @@
                     Gio hang
                     <span class="badge text-bg-light border ms-1">{{ collect(session('cart', []))->sum('quantity') }}</span>
                 </a>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.categories.index') }}">Quan tri danh muc</a>
                 @auth
+                    @if (auth()->user()->hasRole('admin'))
+                        <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.orders.index') }}">Quan tri</a>
+                    @endif
                     <a class="btn btn-outline-secondary btn-sm" href="{{ route('account.show') }}">Tai khoan</a>
                     <span class="small text-secondary d-none d-lg-inline">Xin chao, {{ auth()->user()->name }}</span>
                     <form method="post" action="{{ route('logout') }}">

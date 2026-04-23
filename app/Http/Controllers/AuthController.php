@@ -28,7 +28,7 @@ class AuthController extends Controller
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()
                 ->withInput($request->except('password'))
-                ->withErrors(['email' => 'Thong tin dang nhap khong hop le.']);
+                ->withErrors(['email' => 'Thông tin đăng nhập không hợp lệ.']);
         }
 
         $request->session()->regenerate();
@@ -38,12 +38,16 @@ class AuthController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return back()->withErrors(['email' => 'Tai khoan tam thoi khong duoc phep dang nhap.']);
+            return back()->withErrors(['email' => 'Tài khoản tạm thời không được phép đăng nhập.']);
         }
 
-        ActivityLogger::log($request->user(), 'login', 'user', $request->user()?->id, 'Dang nhap vao he thong');
+        ActivityLogger::log($request->user(), 'login', 'user', $request->user()?->id, 'Đăng nhập vào hệ thống');
 
-        return redirect()->intended(route('home'))->with('status', 'Dang nhap thanh cong.');
+        $destination = $request->user()?->hasRole('admin')
+            ? route('admin.orders.index')
+            : route('home');
+
+        return redirect()->intended($destination)->with('status', 'Đăng nhập thành công.');
     }
 
     public function showRegister(): View
@@ -72,20 +76,20 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        ActivityLogger::log($user, 'register', 'user', $user->id, 'Tao tai khoan moi');
+        ActivityLogger::log($user, 'register', 'user', $user->id, 'Tạo tài khoản mới');
 
-        return to_route('home')->with('status', 'Dang ky tai khoan thanh cong.');
+        return to_route('home')->with('status', 'Đăng ký tài khoản thành công.');
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        ActivityLogger::log($request->user(), 'logout', 'user', $request->user()?->id, 'Dang xuat khoi he thong');
+        ActivityLogger::log($request->user(), 'logout', 'user', $request->user()?->id, 'Đăng xuất khỏi hệ thống');
 
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return to_route('home')->with('status', 'Da dang xuat.');
+        return to_route('home')->with('status', 'Đã đăng xuất.');
     }
 }

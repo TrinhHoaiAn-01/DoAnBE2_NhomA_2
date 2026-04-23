@@ -24,7 +24,7 @@ class CartController extends Controller
     public function store(Request $request, Product $product): RedirectResponse
     {
         if (! $product->is_active || $product->stock === 0) {
-            return back()->withErrors(['cart' => 'San pham hien khong san sang de mua.']);
+            return back()->withErrors(['cart' => 'Sản phẩm hiện không sẵn sàng để mua.']);
         }
 
         $cart = session('cart', []);
@@ -43,7 +43,11 @@ class CartController extends Controller
 
         session(['cart' => $cart]);
 
-        return to_route('cart.index')->with('status', 'Da them san pham vao gio hang.');
+        $message = $quantity < ($currentQty + max(1, $request->integer('quantity', 1)))
+            ? 'Số lượng đã được giới hạn theo tồn kho hiện tại.'
+            : 'Đã thêm sản phẩm vào giỏ hàng.';
+
+        return to_route('cart.index')->with('status', $message);
     }
 
     public function update(Request $request, Product $product): RedirectResponse
@@ -62,13 +66,17 @@ class CartController extends Controller
             unset($cart[$product->id]);
             session(['cart' => $cart]);
 
-            return to_route('cart.index')->withErrors(['cart' => 'San pham da het hang va duoc go khoi gio hang.']);
+            return to_route('cart.index')->withErrors(['cart' => 'Sản phẩm đã hết hàng và được gỡ khỏi giỏ hàng.']);
         }
 
         $cart[$product->id]['quantity'] = min($data['quantity'], $product->stock);
         session(['cart' => $cart]);
 
-        return to_route('cart.index')->with('status', 'Da cap nhat so luong san pham.');
+        $message = $cart[$product->id]['quantity'] < $data['quantity']
+            ? 'Số lượng đã được điều chỉnh theo tồn kho còn lại.'
+            : 'Đã cập nhật số lượng sản phẩm.';
+
+        return to_route('cart.index')->with('status', $message);
     }
 
     public function destroy(Product $product): RedirectResponse
@@ -77,6 +85,6 @@ class CartController extends Controller
         unset($cart[$product->id]);
         session(['cart' => $cart]);
 
-        return to_route('cart.index')->with('status', 'Da xoa san pham khoi gio hang.');
+        return to_route('cart.index')->with('status', 'Đã xóa sản phẩm khỏi giỏ hàng.');
     }
 }

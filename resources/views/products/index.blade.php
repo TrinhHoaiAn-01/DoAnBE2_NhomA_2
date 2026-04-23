@@ -1,93 +1,96 @@
-@extends('layouts.app', ['title' => 'Danh sach san pham NeoMart'])
+@extends('layouts.app', ['title' => 'NeoMart - Danh mục sản phẩm'])
 
 @section('content')
-    <section class="hero-panel rounded-4 p-4 mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <p class="text-uppercase small fw-semibold text-primary mb-2">Danh sach san pham</p>
-                <h1 class="h2 fw-bold mb-1">Hang hoa dang mo ban tai NeoMart</h1>
-                <p class="text-secondary mb-0">Day la man hinh danh sach san pham dau tien duoc dua vao Laravel Blade tu layout demo.</p>
-            </div>
-            <div class="soft-surface rounded-4 px-3 py-2">
-                <div class="small text-secondary">Tong san pham</div>
-                <div class="fs-4 fw-bold">{{ $products->count() }}</div>
-            </div>
-        </div>
-        <div class="d-flex flex-wrap gap-2 mt-4">
-            @foreach ($categories as $category)
-                <a class="btn btn-sm {{ $selectedCategory === $category->slug ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ route('products.index', ['category' => $category->slug]) }}">
-                    {{ $category->name }}
-                </a>
-            @endforeach
-        </div>
-    </section>
+    @php
+        $activeLabel = $selectedCategoryModel?->name ?? ($search !== '' ? 'Kết quả tìm kiếm' : 'Tất cả sản phẩm');
+    @endphp
 
-    <div class="row g-4">
-        <aside class="col-lg-3">
-            <div class="surface rounded-4 p-4">
-                <h2 class="h5 fw-bold mb-3">Tim kiem va loc</h2>
-                <form class="vstack gap-3">
-                    <div>
-                        <label class="form-label" for="search">Tu khoa</label>
-                        <input class="form-control" id="search" name="search" value="{{ $search }}" placeholder="Ten san pham hoac thuong hieu">
-                    </div>
-                    <div>
-                        <label class="form-label" for="category">Danh muc</label>
-                        <select class="form-select" id="category" name="category">
-                            <option value="">Tat ca danh muc</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->slug }}" @selected($selectedCategory === $category->slug)>{{ $category->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <button class="btn btn-primary" type="submit">Ap dung</button>
-                    <a class="btn btn-outline-secondary" href="{{ route('products.index') }}">Lam moi</a>
-                </form>
-            </div>
-        </aside>
+    <div class="soft-surface rounded p-3 mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a class="text-decoration-none" href="{{ route('home') }}">Trang chủ</a></li>
+                <li class="breadcrumb-item">Danh mục</li>
+                <li class="breadcrumb-item active" aria-current="page">{{ $activeLabel }}</li>
+            </ol>
+        </nav>
+    </div>
 
-        <div class="col-lg-9">
-            <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-3 g-4">
-                @forelse ($products as $product)
-                    <div class="col">
-                        <article class="surface rounded-4 p-3 h-100">
-                            <img class="w-100 rounded-4 mb-3 border" src="{{ $product->image_url }}" alt="{{ $product->name }}" style="height: 200px; object-fit: cover">
-                            <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
-                                <div>
-                                    <div class="small text-secondary">{{ $product->category?->name }}{{ $product->brand ? ' - '.$product->brand : '' }}</div>
-                                    <h2 class="h5 fw-bold mb-0">{{ $product->name }}</h2>
-                                </div>
-                                <span class="badge {{ $product->stock > 10 ? 'text-bg-success' : ($product->stock > 0 ? 'text-bg-warning' : 'text-bg-danger') }}">
-                                    {{ $product->stock > 10 ? 'Con hang' : ($product->stock > 0 ? 'Sap het' : 'Het hang') }}
-                                </span>
-                            </div>
-                            <p class="text-secondary small">{{ \Illuminate\Support\Str::limit($product->description, 90) }}</p>
-                            <div class="d-flex align-items-center justify-content-between mt-3">
-                                <div>
-                                    <div class="fs-5 fw-bold text-primary">{{ number_format((float) $product->price, 0, ',', '.') }}đ</div>
-                                    @if ($product->original_price)
-                                        <div class="small text-secondary text-decoration-line-through">{{ number_format((float) $product->original_price, 0, ',', '.') }}đ</div>
-                                    @endif
-                                </div>
-                                <span class="small text-secondary">SKU {{ $product->sku }}</span>
-                            </div>
-                            <form class="mt-3" method="post" action="{{ route('cart.store', $product) }}">
-                                @csrf
-                                <div class="d-grid gap-2">
-                                    <a class="btn btn-outline-dark" href="{{ route('products.show', $product) }}">Xem chi tiet</a>
-                                    <button class="btn btn-primary" type="submit" @disabled($product->stock === 0)>
-                                        {{ $product->stock === 0 ? 'Het hang' : 'Them vao gio hang' }}
-                                    </button>
-                                </div>
-                            </form>
-                        </article>
-                    </div>
-                @empty
-                    <div class="col-12">
-                        <div class="surface rounded-4 p-4 text-center text-secondary">Khong tim thay san pham phu hop.</div>
-                    </div>
-                @endforelse
+    <div class="toolbar rounded p-3 mb-3">
+        <form class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <input class="form-control" name="search" value="{{ $search }}" placeholder="Tìm trong danh mục...">
             </div>
-        </div>
+            <div class="col-md-3">
+                <select class="form-select" name="category">
+                    <option value="">Tất cả danh mục</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->slug }}" @selected($selectedCategory === $category->slug)>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-primary flex-fill" type="submit">Áp dụng</button>
+                <a class="btn btn-light border" href="{{ route('products.index') }}">Bỏ lọc</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="categoryGrid">
+        @forelse ($products as $product)
+            @php
+                $discountPercent = $product->original_price && $product->original_price > $product->price
+                    ? (int) round((1 - ((float) $product->price / (float) $product->original_price)) * 100)
+                    : null;
+                if ($product->stock === 0) {
+                    $statusClass = 'status-bad';
+                    $statusLabel = 'Hết hàng';
+                    $badgeLabel = 'Hết hàng';
+                } elseif ($product->stock <= 10) {
+                    $statusClass = 'status-warn';
+                    $statusLabel = 'Sắp hết';
+                    $badgeLabel = $discountPercent ? '-'.$discountPercent.'%' : 'Sắp hết';
+                } else {
+                    $statusClass = 'status-ok';
+                    $statusLabel = 'Còn hàng';
+                    $badgeLabel = $discountPercent ? '-'.$discountPercent.'%' : 'Mới';
+                }
+            @endphp
+            <div class="col">
+                <article class="product-card rounded p-3">
+                    <img class="product-thumb rounded mb-3" src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                    <div class="d-flex justify-content-between gap-2 align-items-start">
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">{{ $product->name }}</h3>
+                            <div class="small text-secondary">
+                                {{ $product->brand ?: 'NeoMart' }} - {{ $product->category?->name ?? 'Chưa phân loại' }}
+                            </div>
+                        </div>
+                        <span class="badge text-bg-warning">{{ $badgeLabel }}</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between mt-3">
+                        <div>
+                            <div class="fw-bold text-primary">{{ number_format((float) $product->price, 0, ',', '.') }}&dstrok;</div>
+                            @if ($product->original_price)
+                                <del class="small text-secondary">{{ number_format((float) $product->original_price, 0, ',', '.') }}&dstrok;</del>
+                            @endif
+                        </div>
+                        <span class="status-pill {{ $statusClass }}">{{ $statusLabel }}</span>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <a class="btn btn-outline-primary btn-sm flex-fill" href="{{ route('products.show', $product) }}">Chi tiết</a>
+                        <form class="flex-fill" method="post" action="{{ route('cart.store', $product) }}">
+                            @csrf
+                            <button class="btn btn-primary btn-sm w-100 js-add-cart" type="submit" @disabled($product->stock === 0)>
+                                Thêm giỏ
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        @empty
+            <div class="col-12">
+                <div class="surface rounded p-4 text-center text-secondary">Không tìm thấy sản phẩm phù hợp.</div>
+            </div>
+        @endforelse
     </div>
 @endsection

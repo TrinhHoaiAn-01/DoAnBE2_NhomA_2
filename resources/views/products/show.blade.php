@@ -1,87 +1,95 @@
 @extends('layouts.app', ['title' => $product->name.' - NeoMart'])
 
 @section('content')
-    <div class="mb-4">
-        <a class="text-decoration-none small fw-semibold" href="{{ route('products.index') }}">
-            <i class="fa-solid fa-arrow-left me-2"></i>Quay lai danh sach san pham
-        </a>
+    @php
+        if ($product->stock === 0) {
+            $statusClass = 'status-bad';
+            $statusLabel = 'Hết hàng';
+        } elseif ($product->stock <= 10) {
+            $statusClass = 'status-warn';
+            $statusLabel = 'Sắp hết';
+        } else {
+            $statusClass = 'status-ok';
+            $statusLabel = 'Còn hàng';
+        }
+    @endphp
+
+    <div class="soft-surface rounded p-3 mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a class="text-decoration-none" href="{{ route('home') }}">Trang chủ</a></li>
+                <li class="breadcrumb-item">{{ $product->category?->name ?? 'Danh mục' }}</li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết sản phẩm</li>
+            </ol>
+        </nav>
     </div>
 
     <div class="row g-4 mb-4">
-        <div class="col-lg-6">
-            <div class="surface rounded-4 p-3">
-                <img class="w-100 rounded-4 border" src="{{ $product->image_url }}" alt="{{ $product->name }}" style="height: 420px; object-fit: cover">
+        <div class="col-lg-5">
+            <div class="surface rounded p-3">
+                <img class="img-fluid rounded mb-3 w-100" src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                <div class="row g-2">
+                    @for ($index = 0; $index < 4; $index++)
+                        <div class="col-3">
+                            <img class="img-fluid rounded border" src="{{ $product->image_url }}" alt="{{ $product->name }} {{ $index + 1 }}">
+                        </div>
+                    @endfor
+                </div>
             </div>
         </div>
-        <div class="col-lg-6">
-            <div class="surface rounded-4 p-4 h-100">
-                <div class="small text-secondary mb-2">{{ $product->category?->name }}{{ $product->brand ? ' - '.$product->brand : '' }}</div>
-                <h1 class="display-6 fw-bold mb-3">{{ $product->name }}</h1>
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="fs-3 fw-bold text-primary">{{ number_format((float) $product->price, 0, ',', '.') }}đ</div>
-                    @if ($product->original_price)
-                        <div class="text-secondary text-decoration-line-through">{{ number_format((float) $product->original_price, 0, ',', '.') }}đ</div>
-                    @endif
-                </div>
-                <div class="d-flex flex-wrap gap-2 mb-4">
-                    <span class="badge text-bg-light border">SKU {{ $product->sku }}</span>
-                    <span class="badge {{ $product->stock > 10 ? 'text-bg-success' : ($product->stock > 0 ? 'text-bg-warning' : 'text-bg-danger') }}">
-                        {{ $product->stock > 10 ? 'Con hang' : ($product->stock > 0 ? 'Sap het hang' : 'Het hang') }}
-                    </span>
-                </div>
-                <p class="text-secondary">{{ $product->description }}</p>
-
-                <div class="row row-cols-2 g-3 mb-4">
-                    <div class="col">
-                        <div class="soft-surface rounded-4 p-3">
-                            <div class="small text-secondary">Danh muc</div>
-                            <div class="fw-semibold">{{ $product->category?->name }}</div>
-                        </div>
+        <div class="col-lg-7">
+            <div class="surface rounded p-4 h-100">
+                <div class="d-flex justify-content-between gap-3">
+                    <div>
+                        <h1 class="h3 fw-bold">{{ $product->name }}</h1>
+                        <p class="text-secondary">
+                            Thương hiệu {{ $product->brand ?: 'NeoMart' }} - SKU {{ $product->sku }} -
+                            {{ $product->category?->name ?? 'Sản phẩm' }}
+                        </p>
                     </div>
-                    <div class="col">
-                        <div class="soft-surface rounded-4 p-3">
-                            <div class="small text-secondary">Thuong hieu</div>
-                            <div class="fw-semibold">{{ $product->brand ?: 'Dang cap nhat' }}</div>
-                        </div>
-                    </div>
+                    <span class="status-pill {{ $statusClass }}">{{ $statusLabel }}</span>
                 </div>
+                <div class="display-6 fw-bold text-primary mb-3">{{ number_format((float) $product->price, 0, ',', '.') }}&dstrok;</div>
+                @if ($product->original_price)
+                    <div class="text-secondary mb-3">
+                        <del>{{ number_format((float) $product->original_price, 0, ',', '.') }}&dstrok;</del>
+                    </div>
+                @endif
 
-                <form class="mt-4" method="post" action="{{ route('cart.store', $product) }}">
+                <form method="post" action="{{ route('cart.store', $product) }}">
                     @csrf
-                    <input type="hidden" name="quantity" value="1">
-                    <div class="d-grid gap-2 d-sm-flex">
-                        <button class="btn btn-primary btn-lg" type="submit" @disabled($product->stock === 0)>Them vao gio hang</button>
-                        <a class="btn btn-outline-dark btn-lg" href="{{ route('cart.index') }}">Xem gio hang</a>
+                    <div class="d-flex flex-wrap gap-2 mb-4" style="max-width: 460px">
+                        <button class="btn btn-outline-secondary qty-minus" type="button">-</button>
+                        <input
+                            class="form-control text-center"
+                            name="quantity"
+                            type="number"
+                            min="1"
+                            max="{{ max($product->stock, 1) }}"
+                            value="1"
+                            style="max-width: 90px"
+                        >
+                        <button class="btn btn-outline-secondary qty-plus" type="button">+</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3">
+                        <button class="btn btn-outline-primary px-4 js-add-cart" type="submit" @disabled($product->stock === 0)>
+                            <i class="fa-solid fa-cart-plus me-2"></i>Thêm vào giỏ
+                        </button>
+                        <a class="btn btn-primary px-5" href="{{ route('cart.index') }}">Mua ngay</a>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <section class="surface rounded-4 p-4">
-        <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
-            <div>
-                <p class="text-uppercase small text-secondary fw-semibold mb-2">Lien quan</p>
-                <h2 class="h3 fw-bold mb-0">San pham cung danh muc</h2>
-            </div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="surface rounded p-4">
+                <h2 class="section-title">Mô tả và thông số</h2>
+                <p class="mb-0 text-secondary">
+                    {{ $product->description ?: 'Thông tin sản phẩm đang được cập nhật trong hệ thống NeoMart.' }}
+                </p>
+            </section>
         </div>
-
-        <div class="row row-cols-1 row-cols-md-3 g-4">
-            @forelse ($relatedProducts as $related)
-                <div class="col">
-                    <article class="soft-surface rounded-4 p-3 h-100">
-                        <img class="w-100 rounded-4 border mb-3" src="{{ $related->image_url }}" alt="{{ $related->name }}" style="height: 180px; object-fit: cover">
-                        <div class="small text-secondary">{{ $related->brand }}</div>
-                        <h3 class="h5 fw-bold">{{ $related->name }}</h3>
-                        <div class="fw-bold text-primary mb-3">{{ number_format((float) $related->price, 0, ',', '.') }}đ</div>
-                        <a class="btn btn-outline-dark w-100" href="{{ route('products.show', $related) }}">Xem chi tiet</a>
-                    </article>
-                </div>
-            @empty
-                <div class="col-12">
-                    <div class="soft-surface rounded-4 p-4 text-secondary">Chua co san pham lien quan trong danh muc nay.</div>
-                </div>
-            @endforelse
-        </div>
-    </section>
+    </div>
 @endsection
