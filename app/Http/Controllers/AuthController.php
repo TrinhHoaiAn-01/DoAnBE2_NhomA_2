@@ -31,7 +31,15 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return to_route('home')->with('status', 'Dang nhap thanh cong.');
+        if (Auth::user()?->status !== 'active') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()->withErrors(['email' => 'Tai khoan tam thoi khong duoc phep dang nhap.']);
+        }
+
+        return redirect()->intended(route('home'))->with('status', 'Dang nhap thanh cong.');
     }
 
     public function showRegister(): View
