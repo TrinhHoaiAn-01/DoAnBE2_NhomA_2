@@ -16,6 +16,7 @@
                 <div class="small text-uppercase text-secondary fw-semibold mb-3">Quan tri ban hang</div>
                 <nav class="nav flex-column gap-2">
                     <a class="nav-link px-3 py-2 rounded {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">Danh muc</a>
+                    <a class="nav-link px-3 py-2 rounded {{ request()->routeIs('admin.products.*') ? 'active' : '' }}" href="{{ route('admin.products.index') }}">San pham</a>
                 </nav>
             </aside>
             <main class="col-lg-9 col-xl-10 p-4 p-lg-5">
