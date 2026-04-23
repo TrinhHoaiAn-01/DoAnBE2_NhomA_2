@@ -19,6 +19,7 @@
                     <a class="nav-link px-3 py-2 rounded {{ request()->routeIs('admin.products.*') ? 'active' : '' }}" href="{{ route('admin.products.index') }}">San pham</a>
                     <a class="nav-link px-3 py-2 rounded {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">Nguoi dung</a>
                     <a class="nav-link px-3 py-2 rounded {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">Don hang</a>
+                    <a class="nav-link px-3 py-2 rounded {{ request()->routeIs('admin.roles-reports.*') ? 'active' : '' }}" href="{{ route('admin.roles-reports.index') }}">Phan quyen</a>
                 </nav>
             </aside>
             <main class="col-lg-9 col-xl-10 p-4 p-lg-5">
