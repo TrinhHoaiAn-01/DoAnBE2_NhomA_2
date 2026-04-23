@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\RoleReportController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
@@ -35,7 +36,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/thanh-toan', [CheckoutController::class, 'store'])->name('checkout.store');
 });
 
-Route::prefix('admin')->name('admin.')->group(function (): void {
+Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->group(function (): void {
     Route::resource('categories', CategoryController::class)
         ->except(['show', 'create', 'edit']);
     Route::resource('products', ProductController::class)
@@ -44,4 +45,5 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
     Route::put('orders/{order}', [OrderController::class, 'update'])->name('orders.update');
+    Route::get('roles-reports', [RoleReportController::class, 'index'])->name('roles-reports.index');
 });

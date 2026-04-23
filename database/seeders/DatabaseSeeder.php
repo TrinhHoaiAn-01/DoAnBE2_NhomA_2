@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Role;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -19,12 +20,47 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'phone' => '0912345678',
-            'status' => 'active',
-        ]);
+        foreach ([
+            [
+                'name' => 'Quan tri vien',
+                'code' => 'admin',
+                'description' => 'Toan quyen trong khu vuc quan tri',
+                'permission_scope' => ['admin' => ['view', 'edit', 'approve']],
+            ],
+            [
+                'name' => 'Khach hang',
+                'code' => 'customer',
+                'description' => 'Tai khoan mua hang tren giao dien khach',
+                'permission_scope' => ['storefront' => ['view', 'buy']],
+            ],
+        ] as $role) {
+            Role::query()->updateOrCreate(
+                ['code' => $role['code']],
+                $role + ['is_active' => true]
+            );
+        }
+
+        User::query()->updateOrCreate(
+            ['email' => 'trinhhoaia03@gmail.com'],
+            [
+                'name' => 'Trịnh Hoài An',
+                'role_id' => Role::query()->where('code', 'admin')->value('id'),
+                'phone' => '0912345678',
+                'status' => 'active',
+                'password' => 'password',
+            ]
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'role_id' => Role::query()->where('code', 'customer')->value('id'),
+                'phone' => '0912345678',
+                'status' => 'active',
+                'password' => 'password',
+            ]
+        );
 
         foreach ([
             ['name' => 'Thuc pham', 'icon' => 'fa-apple-whole', 'sort_order' => 1],
