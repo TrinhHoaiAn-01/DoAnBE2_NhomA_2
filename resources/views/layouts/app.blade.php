@@ -21,6 +21,7 @@
                 </a>
                 <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.categories.index') }}">Quan tri danh muc</a>
                 @auth
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('account.show') }}">Tai khoan</a>
                     <span class="small text-secondary d-none d-lg-inline">Xin chao, {{ auth()->user()->name }}</span>
                     <form method="post" action="{{ route('logout') }}">
                         @csrf

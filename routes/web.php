@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\HomeController;
@@ -24,6 +25,8 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/dang-xuat', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/tai-khoan', [AccountController::class, 'show'])->name('account.show');
+    Route::put('/tai-khoan', [AccountController::class, 'update'])->name('account.update');
 });
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
