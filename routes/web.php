@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AccountController;
@@ -41,4 +42,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         ->except(['show', 'create', 'edit']);
     Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::put('orders/{order}', [OrderController::class, 'update'])->name('orders.update');
 });
