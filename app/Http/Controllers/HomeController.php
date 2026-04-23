@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
@@ -17,6 +18,7 @@ class HomeController extends Controller
         return view('home', [
             'categories' => $categories,
             'activeCategoryCount' => $categories->where('is_active', true)->count(),
+            'featuredProductCount' => Product::query()->where('is_active', true)->count(),
         ]);
     }
 }

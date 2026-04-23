@@ -18,9 +18,14 @@
                         <div class="small text-secondary">Tong danh muc</div>
                         <div class="fs-4 fw-bold">{{ $categories->count() }}</div>
                     </div>
+                    <div class="soft-surface rounded-4 px-3 py-2">
+                        <div class="small text-secondary">San pham duoc mo ban</div>
+                        <div class="fs-4 fw-bold">{{ $featuredProductCount }}</div>
+                    </div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-primary" href="{{ route('admin.categories.index') }}">Mo quan tri danh muc</a>
+                    <a class="btn btn-outline-secondary" href="{{ route('admin.products.index') }}">Mo quan tri san pham</a>
                 </div>
             </div>
             <div class="col-lg-5">
