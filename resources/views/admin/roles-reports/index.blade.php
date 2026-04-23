@@ -55,7 +55,10 @@
                         <tr>
                             <td>{{ $log->created_at?->format('d/m/Y H:i') }}</td>
                             <td>{{ $log->user?->name ?? 'He thong' }}</td>
-                            <td><code>{{ $log->action }}</code></td>
+                            <td>
+                                <code>{{ $log->action }}</code>
+                                <div class="small text-secondary">{{ $log->target_type }}{{ $log->target_id ? ' #'.$log->target_id : '' }}</div>
+                            </td>
                             <td>{{ $log->description }}</td>
                         </tr>
                     @empty
