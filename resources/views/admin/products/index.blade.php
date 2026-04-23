@@ -9,6 +9,21 @@
         </div>
     </div>
 
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="soft-surface rounded-4 p-3">
+                <div class="small text-secondary">Tong san pham</div>
+                <div class="fs-4 fw-bold">{{ $productCount }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="soft-surface rounded-4 p-3">
+                <div class="small text-secondary">Ton kho thap</div>
+                <div class="fs-4 fw-bold">{{ $lowStockCount }}</div>
+            </div>
+        </div>
+    </div>
+
     <div class="surface rounded-4 p-3 p-lg-4 mb-4">
         <form class="row g-3 align-items-end">
             <div class="col-lg-9">
@@ -33,6 +48,7 @@
                                 <th>Danh muc</th>
                                 <th>Gia</th>
                                 <th>Ton kho</th>
+                                <th>Trang thai</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -50,6 +66,11 @@
                                             {{ $product->stock }}
                                         </span>
                                     </td>
+                                    <td>
+                                        <span class="badge {{ $product->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                                            {{ $product->is_active ? 'Dang ban' : 'Tam an' }}
+                                        </span>
+                                    </td>
                                     <td class="text-end">
                                         <div class="d-flex justify-content-end gap-2">
                                             <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.products.index', ['product' => $product->id]) }}">Sua</a>
@@ -63,7 +84,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-secondary py-4">Chua co san pham nao.</td>
+                                    <td colspan="6" class="text-center text-secondary py-4">Chua co san pham nao.</td>
                                 </tr>
                             @endforelse
                         </tbody>
