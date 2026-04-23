@@ -13,6 +13,13 @@
                 <div class="fs-4 fw-bold">{{ $products->count() }}</div>
             </div>
         </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            @foreach ($categories as $category)
+                <a class="btn btn-sm {{ $selectedCategory === $category->slug ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ route('products.index', ['category' => $category->slug]) }}">
+                    {{ $category->name }}
+                </a>
+            @endforeach
+        </div>
     </section>
 
     <div class="row g-4">
