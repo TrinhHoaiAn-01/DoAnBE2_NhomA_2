@@ -9,6 +9,27 @@
         </div>
     </div>
 
+    <div class="surface rounded-4 p-3 p-lg-4 mb-4">
+        <form class="row g-3 align-items-end">
+            <div class="col-lg-6">
+                <label class="form-label" for="search">Tim theo ten hoac slug</label>
+                <input class="form-control" id="search" name="search" value="{{ $search }}" placeholder="Vi du: thuc-pham">
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label" for="status">Trang thai</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">Tat ca</option>
+                    <option value="active" @selected($status === 'active')>Dang hien thi</option>
+                    <option value="inactive" @selected($status === 'inactive')>Tam an</option>
+                </select>
+            </div>
+            <div class="col-lg-3 d-flex gap-2">
+                <button class="btn btn-primary flex-grow-1" type="submit">Loc</button>
+                <a class="btn btn-outline-secondary" href="{{ route('admin.categories.index') }}">Xoa loc</a>
+            </div>
+        </form>
+    </div>
+
     <div class="row g-4">
         <div class="col-xl-7">
             <div class="surface rounded-4 p-4 h-100">

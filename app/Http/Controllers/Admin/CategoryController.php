@@ -13,14 +13,31 @@ class CategoryController extends Controller
 {
     public function index(Request $request): View
     {
+        $search = trim((string) $request->string('search'));
+        $status = $request->string('status')->toString();
+
+        $categories = Category::query()
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($nested) use ($search): void {
+                    $nested
+                        ->where('name', 'like', "%{$search}%")
+                        ->orWhere('slug', 'like', "%{$search}%");
+                });
+            })
+            ->when($status !== '', function ($query) use ($status): void {
+                $query->where('is_active', $status === 'active');
+            })
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
         return view('admin.categories.index', [
-            'categories' => Category::query()
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->get(),
+            'categories' => $categories,
             'editing' => $request->filled('category')
                 ? Category::query()->find($request->integer('category'))
                 : null,
+            'search' => $search,
+            'status' => $status,
         ]);
     }
 
