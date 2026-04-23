@@ -70,6 +70,9 @@
                     <span>Tong thanh toan</span>
                     <strong class="text-primary">{{ number_format($subtotal + $shippingFee, 0, ',', '.') }}đ</strong>
                 </div>
+                @if ($items->isNotEmpty())
+                    <a class="btn btn-primary w-100" href="{{ route('checkout.show') }}">Tien hanh dat hang</a>
+                @endif
             </div>
         </div>
     </div>
