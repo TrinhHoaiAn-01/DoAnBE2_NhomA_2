@@ -73,9 +73,12 @@
                             </div>
                             <form class="mt-3" method="post" action="{{ route('cart.store', $product) }}">
                                 @csrf
-                                <button class="btn btn-primary w-100" type="submit" @disabled($product->stock === 0)>
-                                    {{ $product->stock === 0 ? 'Het hang' : 'Them vao gio hang' }}
-                                </button>
+                                <div class="d-grid gap-2">
+                                    <a class="btn btn-outline-dark" href="{{ route('products.show', $product) }}">Xem chi tiet</a>
+                                    <button class="btn btn-primary" type="submit" @disabled($product->stock === 0)>
+                                        {{ $product->stock === 0 ? 'Het hang' : 'Them vao gio hang' }}
+                                    </button>
+                                </div>
                             </form>
                         </article>
                     </div>

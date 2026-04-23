@@ -13,6 +13,11 @@ class ProductController extends Controller
     {
         $search = trim((string) $request->string('search'));
         $category = $request->string('category')->toString();
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
 
         return view('products.index', [
             'products' => Product::query()
@@ -32,13 +37,10 @@ class ProductController extends Controller
                 })
                 ->orderByDesc('created_at')
                 ->get(),
-            'categories' => Category::query()
-                ->where('is_active', true)
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->get(),
+            'categories' => $categories,
             'search' => $search,
             'selectedCategory' => $category,
+            'selectedCategoryModel' => $categories->firstWhere('slug', $category),
         ]);
     }
 
@@ -46,6 +48,12 @@ class ProductController extends Controller
     {
         return view('products.show', [
             'product' => $product->load('category'),
+            'relatedProducts' => Product::query()
+                ->where('is_active', true)
+                ->where('category_id', $product->category_id)
+                ->whereKeyNot($product->id)
+                ->limit(3)
+                ->get(),
         ]);
     }
 }
