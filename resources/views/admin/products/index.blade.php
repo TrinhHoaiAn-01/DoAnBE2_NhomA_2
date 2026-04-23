@@ -56,8 +56,13 @@
                             @forelse ($products as $product)
                                 <tr>
                                     <td>
-                                        <div class="fw-semibold">{{ $product->name }}</div>
-                                        <div class="small text-secondary">{{ $product->sku }}{{ $product->brand ? ' - '.$product->brand : '' }}</div>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img class="rounded border" src="{{ $product->image_url }}" alt="{{ $product->name }}" width="56" height="56" style="object-fit: cover">
+                                            <div>
+                                                <div class="fw-semibold">{{ $product->name }}</div>
+                                                <div class="small text-secondary">{{ $product->sku }}{{ $product->brand ? ' - '.$product->brand : '' }}</div>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td>{{ $product->category?->name }}</td>
                                     <td>{{ number_format((float) $product->price, 0, ',', '.') }}đ</td>
