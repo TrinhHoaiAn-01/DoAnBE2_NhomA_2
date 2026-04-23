@@ -26,6 +26,8 @@ class OrderController extends Controller
                 ? Order::query()->with('items')->find($request->integer('order'))
                 : null,
             'status' => $status,
+            'pendingCount' => Order::query()->where('status', 'pending')->count(),
+            'shippingCount' => Order::query()->where('status', 'shipping')->count(),
         ]);
     }
 
