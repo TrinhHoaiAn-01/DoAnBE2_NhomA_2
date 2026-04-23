@@ -57,6 +57,11 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class);
+    }
+
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);

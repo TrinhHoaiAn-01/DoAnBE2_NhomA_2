@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\User;
+use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,10 +15,13 @@ class UserController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->string('search'));
+        $role = $request->string('role')->toString();
+        $status = $request->string('status')->toString();
 
         return view('admin.users.index', [
             'users' => User::query()
                 ->with('role')
+                ->withCount('orders')
                 ->when($search !== '', function ($query) use ($search): void {
                     $query->where(function ($nested) use ($search): void {
                         $nested
@@ -25,11 +30,22 @@ class UserController extends Controller
                             ->orWhere('phone', 'like', "%{$search}%");
                     });
                 })
+                ->when($role !== '', function ($query) use ($role): void {
+                    $query->whereHas('role', function ($roleQuery) use ($role): void {
+                        $roleQuery->where('code', $role);
+                    });
+                })
+                ->when($status !== '', function ($query) use ($status): void {
+                    $query->where('status', $status);
+                })
                 ->latest()
                 ->get(),
             'search' => $search,
+            'role' => $role,
+            'status' => $status,
+            'roles' => Role::query()->orderBy('name')->get(),
             'editing' => $request->filled('user')
-                ? User::query()->find($request->integer('user'))
+                ? User::query()->with('role')->withCount('orders')->find($request->integer('user'))
                 : null,
             'activeCount' => User::query()->where('status', 'active')->count(),
             'lockedCount' => User::query()->where('status', 'locked')->count(),
@@ -47,6 +63,8 @@ class UserController extends Controller
 
         $user->update($data);
 
-        return to_route('admin.users.index')->with('status', 'Da cap nhat thong tin nguoi dung.');
+        ActivityLogger::log($request->user(), 'update_user', 'user', $user->id, 'Cập nhật thông tin tài khoản '.$user->email);
+
+        return to_route('admin.users.index')->with('status', 'Đã cập nhật thông tin người dùng.');
     }
 }

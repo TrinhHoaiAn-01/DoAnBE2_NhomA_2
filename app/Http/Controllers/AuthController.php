@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -40,6 +41,8 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Tai khoan tam thoi khong duoc phep dang nhap.']);
         }
 
+        ActivityLogger::log($request->user(), 'login', 'user', $request->user()?->id, 'Dang nhap vao he thong');
+
         return redirect()->intended(route('home'))->with('status', 'Dang nhap thanh cong.');
     }
 
@@ -69,11 +72,15 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        ActivityLogger::log($user, 'register', 'user', $user->id, 'Tao tai khoan moi');
+
         return to_route('home')->with('status', 'Dang ky tai khoan thanh cong.');
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        ActivityLogger::log($request->user(), 'logout', 'user', $request->user()?->id, 'Dang xuat khoi he thong');
+
         Auth::logout();
 
         $request->session()->invalidate();
