@@ -8,6 +8,7 @@ use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
@@ -52,7 +53,7 @@ class CheckoutController extends Controller
         $order = DB::transaction(function () use ($request, $data, $cart, $subtotal, $shippingFee): Order {
             $order = Order::query()->create([
                 'user_id' => $request->user()->id,
-                'order_number' => 'NM'.now()->format('ymdHis'),
+                'order_number' => 'NM'.now()->format('ymdHis').strtoupper(Str::random(2)),
                 'recipient_name' => $data['recipient_name'],
                 'phone' => $data['phone'],
                 'address' => $data['address'],
@@ -66,6 +67,10 @@ class CheckoutController extends Controller
 
             foreach ($cart as $item) {
                 $product = Product::query()->findOrFail($item['product_id']);
+
+                if ($product->stock < $item['quantity']) {
+                    abort(422, 'Ton kho khong du de tao don hang.');
+                }
 
                 OrderItem::query()->create([
                     'order_id' => $order->id,
