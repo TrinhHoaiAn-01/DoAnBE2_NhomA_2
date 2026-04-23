@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
@@ -34,4 +35,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         ->except(['show', 'create', 'edit']);
     Route::resource('products', ProductController::class)
         ->except(['show', 'create', 'edit']);
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
 });
