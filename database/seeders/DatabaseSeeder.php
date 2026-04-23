@@ -23,15 +23,15 @@ class DatabaseSeeder extends Seeder
 
         foreach ([
             [
-                'name' => 'Quan tri vien',
+                'name' => 'Quản trị viên',
                 'code' => 'admin',
-                'description' => 'Toan quyen trong khu vuc quan tri',
+                'description' => 'Toàn quyền trong khu vực quản trị',
                 'permission_scope' => ['admin' => ['view', 'edit', 'approve']],
             ],
             [
-                'name' => 'Khach hang',
+                'name' => 'Khách hàng',
                 'code' => 'customer',
-                'description' => 'Tai khoan mua hang tren giao dien khach',
+                'description' => 'Tài khoản mua hàng trên giao diện khách',
                 'permission_scope' => ['storefront' => ['view', 'buy']],
             ],
         ] as $role) {
@@ -42,20 +42,20 @@ class DatabaseSeeder extends Seeder
         }
 
         User::query()->updateOrCreate(
-            ['email' => 'trinhhoaia03@gmail.com'],
+            ['email' => 'admin@gmail.com'],
             [
                 'name' => 'Trịnh Hoài An',
                 'role_id' => Role::query()->where('code', 'admin')->value('id'),
                 'phone' => '0912345678',
                 'status' => 'active',
-                'password' => 'password',
+                'password' => 'admin123',
             ]
         );
 
         User::query()->updateOrCreate(
             ['email' => 'test@example.com'],
             [
-                'name' => 'Test User',
+                'name' => 'Khách hàng demo',
                 'role_id' => Role::query()->where('code', 'customer')->value('id'),
                 'phone' => '0912345678',
                 'status' => 'active',
@@ -64,9 +64,9 @@ class DatabaseSeeder extends Seeder
         );
 
         foreach ([
-            ['name' => 'Nguyen Minh Anh', 'email' => 'minhanh@example.com', 'phone' => '0912345679'],
-            ['name' => 'Tran Quoc Bao', 'email' => 'quocbao@example.com', 'phone' => '0908222333'],
-            ['name' => 'Le Thu Ha', 'email' => 'thuha@example.com', 'phone' => '0933456789'],
+            ['name' => 'Nguyễn Minh Anh', 'email' => 'minhanh@example.com', 'phone' => '0912345679'],
+            ['name' => 'Trần Quốc Bảo', 'email' => 'quocbao@example.com', 'phone' => '0908222333'],
+            ['name' => 'Lê Thu Hà', 'email' => 'thuha@example.com', 'phone' => '0933456789'],
         ] as $demoUser) {
             User::query()->updateOrCreate(
                 ['email' => $demoUser['email']],
@@ -79,10 +79,10 @@ class DatabaseSeeder extends Seeder
         }
 
         foreach ([
-            ['name' => 'Thuc pham', 'icon' => 'fa-apple-whole', 'sort_order' => 1],
-            ['name' => 'Do uong', 'icon' => 'fa-bottle-water', 'sort_order' => 2],
-            ['name' => 'My pham', 'icon' => 'fa-spray-can-sparkles', 'sort_order' => 3],
-            ['name' => 'Gia dung', 'icon' => 'fa-blender', 'sort_order' => 4],
+            ['name' => 'Thực phẩm', 'icon' => 'fa-apple-whole', 'sort_order' => 1],
+            ['name' => 'Đồ uống', 'icon' => 'fa-bottle-water', 'sort_order' => 2],
+            ['name' => 'Mỹ phẩm', 'icon' => 'fa-spray-can-sparkles', 'sort_order' => 3],
+            ['name' => 'Gia dụng', 'icon' => 'fa-blender', 'sort_order' => 4],
         ] as $category) {
             Category::query()->updateOrCreate(
                 ['slug' => \Illuminate\Support\Str::slug($category['name'])],
@@ -91,12 +91,12 @@ class DatabaseSeeder extends Seeder
         }
 
         $products = [
-            ['category' => 'Do uong', 'name' => 'Sua tuoi Neo 1L', 'sku' => 'NM-SUA-001', 'brand' => 'NeoFresh', 'price' => 49000, 'original_price' => 59000, 'stock' => 42],
-            ['category' => 'Thuc pham', 'name' => 'Gao thom 5kg', 'sku' => 'NM-GAO-005', 'brand' => 'An Lanh', 'price' => 129000, 'original_price' => 145000, 'stock' => 18],
-            ['category' => 'Gia dung', 'name' => 'Nuoc rua chen', 'sku' => 'NM-CHEN-003', 'brand' => 'CleanMax', 'price' => 39000, 'original_price' => 45000, 'stock' => 7],
-            ['category' => 'My pham', 'name' => 'Dau goi thao moc', 'sku' => 'NM-GOI-002', 'brand' => 'LeafCare', 'price' => 79000, 'original_price' => 99000, 'stock' => 0],
-            ['category' => 'Do uong', 'name' => 'Ca phe hoa tan', 'sku' => 'NM-CAPHE-004', 'brand' => 'Morning', 'price' => 69000, 'original_price' => 79000, 'stock' => 25],
-            ['category' => 'Thuc pham', 'name' => 'Banh quy bo', 'sku' => 'NM-BANH-006', 'brand' => 'BakeHouse', 'price' => 54000, 'original_price' => 64000, 'stock' => 33],
+            ['category' => 'Đồ uống', 'name' => 'Sữa tươi Neo 1L', 'sku' => 'NM-SUA-001', 'brand' => 'NeoFresh', 'price' => 49000, 'original_price' => 59000, 'stock' => 42],
+            ['category' => 'Thực phẩm', 'name' => 'Gạo thơm 5kg', 'sku' => 'NM-GAO-005', 'brand' => 'An Lành', 'price' => 129000, 'original_price' => 145000, 'stock' => 18],
+            ['category' => 'Gia dụng', 'name' => 'Nước rửa chén', 'sku' => 'NM-CHEN-003', 'brand' => 'CleanMax', 'price' => 39000, 'original_price' => 45000, 'stock' => 7],
+            ['category' => 'Mỹ phẩm', 'name' => 'Dầu gội thảo mộc', 'sku' => 'NM-GOI-002', 'brand' => 'LeafCare', 'price' => 79000, 'original_price' => 99000, 'stock' => 0],
+            ['category' => 'Đồ uống', 'name' => 'Cà phê hòa tan', 'sku' => 'NM-CAPHE-004', 'brand' => 'Morning', 'price' => 69000, 'original_price' => 79000, 'stock' => 25],
+            ['category' => 'Thực phẩm', 'name' => 'Bánh quy bơ', 'sku' => 'NM-BANH-006', 'brand' => 'BakeHouse', 'price' => 54000, 'original_price' => 64000, 'stock' => 33],
         ];
 
         foreach ($products as $item) {
@@ -113,7 +113,7 @@ class DatabaseSeeder extends Seeder
                     'name' => $item['name'],
                     'slug' => \Illuminate\Support\Str::slug($item['name']),
                     'brand' => $item['brand'],
-                    'description' => 'San pham demo cho tien do phat trien NeoMart.',
+                    'description' => 'Sản phẩm demo cho tiến độ phát triển NeoMart.',
                     'price' => $item['price'],
                     'original_price' => $item['original_price'],
                     'stock' => $item['stock'],
@@ -133,7 +133,7 @@ class DatabaseSeeder extends Seeder
                     'user_id' => $user->id,
                     'recipient_name' => $user->name,
                     'phone' => $user->phone ?? '0912345678',
-                    'address' => '12 Nguyen Van Bao, Go Vap',
+                    'address' => '12 Nguyễn Văn Bảo, Gò Vấp',
                     'payment_method' => 'cod',
                     'status' => 'pending',
                     'subtotal' => $product->price,
@@ -164,7 +164,7 @@ class DatabaseSeeder extends Seeder
                     'user_id' => $secondUser->id,
                     'recipient_name' => $secondUser->name,
                     'phone' => $secondUser->phone ?? '0912345679',
-                    'address' => '45 Le Van Viet, Thu Duc',
+                    'address' => '45 Lê Văn Việt, Thủ Đức',
                     'payment_method' => 'bank',
                     'status' => 'processing',
                     'subtotal' => $secondProduct->price * 2,
@@ -185,14 +185,14 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        $admin = User::query()->where('email', 'trinhhoaia03@gmail.com')->first();
+        $admin = User::query()->where('email', 'admin@gmail.com')->first();
 
         if ($admin) {
             ActivityLog::query()->updateOrCreate(
                 ['action' => 'seed_admin_login', 'target_type' => 'user', 'target_id' => $admin->id],
                 [
                     'user_id' => $admin->id,
-                    'description' => 'Tao du lieu log mau cho admin',
+                    'description' => 'Tạo dữ liệu log mẫu cho admin',
                 ]
             );
 
@@ -200,7 +200,7 @@ class DatabaseSeeder extends Seeder
                 ['action' => 'seed_order_review', 'target_type' => 'order', 'target_id' => Order::query()->where('order_number', 'NM260423002')->value('id')],
                 [
                     'user_id' => $admin->id,
-                    'description' => 'Xem va kiem tra don hang demo dang xu ly',
+                    'description' => 'Xem và kiểm tra đơn hàng demo đang xử lý',
                 ]
             );
         }

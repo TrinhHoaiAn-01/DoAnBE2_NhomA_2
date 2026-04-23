@@ -31,11 +31,11 @@ class NeoMartFlowTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $admin = User::query()->where('email', 'trinhhoaia03@gmail.com')->firstOrFail();
+        $admin = User::query()->where('email', 'admin@gmail.com')->firstOrFail();
 
         $this->actingAs($admin)
             ->get('/admin/orders')
             ->assertOk()
-            ->assertSee('Don hang can xu ly');
+            ->assertSee('Đơn hàng cần xử lý');
     }
 }
