@@ -16,6 +16,7 @@ class UserController extends Controller
 
         return view('admin.users.index', [
             'users' => User::query()
+                ->with('role')
                 ->when($search !== '', function ($query) use ($search): void {
                     $query->where(function ($nested) use ($search): void {
                         $nested

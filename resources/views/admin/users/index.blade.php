@@ -46,6 +46,7 @@
                             <tr>
                                 <th>Nguoi dung</th>
                                 <th>Lien he</th>
+                                <th>Vai tro</th>
                                 <th>Trang thai</th>
                                 <th></th>
                             </tr>
@@ -62,6 +63,9 @@
                                         <div class="small text-secondary">{{ $user->phone ?: 'Chua cap nhat' }}</div>
                                     </td>
                                     <td>
+                                        <span class="badge text-bg-light border">{{ $user->role?->name ?? 'Chua gan' }}</span>
+                                    </td>
+                                    <td>
                                         <span class="badge {{ $user->status === 'active' ? 'text-bg-success' : 'text-bg-secondary' }}">
                                             {{ $user->status === 'active' ? 'Dang hoat dong' : 'Tam khoa' }}
                                         </span>
@@ -72,7 +76,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center text-secondary py-4">Chua co nguoi dung nao.</td>
+                                    <td colspan="5" class="text-center text-secondary py-4">Chua co nguoi dung nao.</td>
                                 </tr>
                             @endforelse
                         </tbody>
