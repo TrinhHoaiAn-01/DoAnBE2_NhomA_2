@@ -58,6 +58,13 @@ class CartController extends Controller
             return to_route('cart.index');
         }
 
+        if ($product->stock === 0) {
+            unset($cart[$product->id]);
+            session(['cart' => $cart]);
+
+            return to_route('cart.index')->withErrors(['cart' => 'San pham da het hang va duoc go khoi gio hang.']);
+        }
+
         $cart[$product->id]['quantity'] = min($data['quantity'], $product->stock);
         session(['cart' => $cart]);
 

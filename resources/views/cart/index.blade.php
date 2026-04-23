@@ -23,6 +23,9 @@
                                 <div>
                                     <h2 class="h5 fw-bold mb-1">{{ $item['name'] }}</h2>
                                     <div class="small text-secondary">Toi da {{ $item['stock'] }} san pham</div>
+                                    <span class="badge {{ $item['stock'] > 10 ? 'text-bg-success' : 'text-bg-warning' }}">
+                                        {{ $item['stock'] > 10 ? 'Con hang' : 'Sap het hang' }}
+                                    </span>
                                 </div>
                             </div>
                         </div>
