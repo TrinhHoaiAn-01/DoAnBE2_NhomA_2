@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/san-pham', [StoreProductController::class, 'index'])->name('products.index');
+Route::get('/san-pham/{product:slug}', [StoreProductController::class, 'show'])->name('products.show');
 Route::get('/gio-hang', [CartController::class, 'index'])->name('cart.index');
 Route::post('/gio-hang/{product}', [CartController::class, 'store'])->name('cart.store');
 Route::put('/gio-hang/{product}', [CartController::class, 'update'])->name('cart.update');
