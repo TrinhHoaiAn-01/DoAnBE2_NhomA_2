@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController as StoreProductController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,8 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/dang-xuat', [AuthController::class, 'logout'])->name('logout');
     Route::get('/tai-khoan', [AccountController::class, 'show'])->name('account.show');
     Route::put('/tai-khoan', [AccountController::class, 'update'])->name('account.update');
+    Route::get('/thanh-toan', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/thanh-toan', [CheckoutController::class, 'store'])->name('checkout.store');
 });
 
 Route::prefix('admin')->name('admin.')->group(function (): void {

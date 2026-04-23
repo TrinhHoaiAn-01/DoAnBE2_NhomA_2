@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -65,6 +67,37 @@ class DatabaseSeeder extends Seeder
                     'stock' => $item['stock'],
                     'image_url' => 'https://placehold.co/600x400?text='.urlencode($item['name']),
                     'is_active' => true,
+                ]
+            );
+        }
+
+        $user = User::query()->where('email', 'test@example.com')->first();
+        $product = Product::query()->first();
+
+        if ($user && $product) {
+            $order = Order::query()->updateOrCreate(
+                ['order_number' => 'NM260423001'],
+                [
+                    'user_id' => $user->id,
+                    'recipient_name' => $user->name,
+                    'phone' => $user->phone ?? '0912345678',
+                    'address' => '12 Nguyen Van Bao, Go Vap',
+                    'payment_method' => 'cod',
+                    'status' => 'pending',
+                    'subtotal' => $product->price,
+                    'shipping_fee' => 18000,
+                    'total' => $product->price + 18000,
+                ]
+            );
+
+            OrderItem::query()->updateOrCreate(
+                ['order_id' => $order->id, 'product_id' => $product->id],
+                [
+                    'product_name' => $product->name,
+                    'sku' => $product->sku,
+                    'quantity' => 1,
+                    'unit_price' => $product->price,
+                    'line_total' => $product->price,
                 ]
             );
         }
