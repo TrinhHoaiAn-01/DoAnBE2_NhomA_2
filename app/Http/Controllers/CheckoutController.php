@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class CheckoutController extends Controller
+{
+    public function show(Request $request): View|RedirectResponse
+    {
+        $cart = collect(session('cart', []));
+
+        if ($cart->isEmpty() && ! session()->has('last_order_id')) {
+            return to_route('cart.index')->withErrors(['cart' => 'Gio hang dang trong, chua the dat hang.']);
+        }
+
+        return view('checkout.show', [
+            'items' => $cart,
+            'subtotal' => $cart->sum(fn (array $item): int => $item['quantity'] * $item['price']),
+            'shippingFee' => $cart->isEmpty() ? 0 : 18000,
+            'lastOrder' => session('last_order_id')
+                ? Order::query()->with('items')->find(session('last_order_id'))
+                : null,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $cart = collect(session('cart', []));
+
+        if ($cart->isEmpty()) {
+            return to_route('cart.index')->withErrors(['cart' => 'Gio hang dang trong, chua the dat hang.']);
+        }
+
+        $data = $request->validate([
+            'recipient_name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:20'],
+            'address' => ['required', 'string', 'max:255'],
+            'note' => ['nullable', 'string'],
+            'payment_method' => ['required', 'in:cod,bank'],
+        ]);
+
+        $subtotal = $cart->sum(fn (array $item): int => $item['quantity'] * $item['price']);
+        $shippingFee = 18000;
+
+        $order = DB::transaction(function () use ($request, $data, $cart, $subtotal, $shippingFee): Order {
+            $order = Order::query()->create([
+                'user_id' => $request->user()->id,
+                'order_number' => 'NM'.now()->format('ymdHis'),
+                'recipient_name' => $data['recipient_name'],
+                'phone' => $data['phone'],
+                'address' => $data['address'],
+                'note' => $data['note'] ?? null,
+                'payment_method' => $data['payment_method'],
+                'status' => 'pending',
+                'subtotal' => $subtotal,
+                'shipping_fee' => $shippingFee,
+                'total' => $subtotal + $shippingFee,
+            ]);
+
+            foreach ($cart as $item) {
+                $product = Product::query()->findOrFail($item['product_id']);
+
+                OrderItem::query()->create([
+                    'order_id' => $order->id,
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'sku' => $product->sku,
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $item['price'],
+                    'line_total' => $item['quantity'] * $item['price'],
+                ]);
+
+                $product->decrement('stock', $item['quantity']);
+            }
+
+            return $order;
+        });
+
+        session()->forget('cart');
+        session(['last_order_id' => $order->id]);
+
+        return to_route('checkout.show')->with('status', 'Da tao don hang thanh cong.');
+    }
+}
