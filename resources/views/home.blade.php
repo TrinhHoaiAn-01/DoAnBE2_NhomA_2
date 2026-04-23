@@ -26,6 +26,7 @@
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-primary" href="{{ route('admin.categories.index') }}">Mo quan tri danh muc</a>
                     <a class="btn btn-outline-secondary" href="{{ route('admin.products.index') }}">Mo quan tri san pham</a>
+                    <a class="btn btn-outline-dark" href="{{ route('products.index') }}">Xem danh sach san pham</a>
                 </div>
             </div>
             <div class="col-lg-5">
