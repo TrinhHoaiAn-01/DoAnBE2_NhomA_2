@@ -9,6 +9,21 @@
         </div>
     </div>
 
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="soft-surface rounded-4 p-3">
+                <div class="small text-secondary">Dang hoat dong</div>
+                <div class="fs-4 fw-bold">{{ $activeCount }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="soft-surface rounded-4 p-3">
+                <div class="small text-secondary">Tam khoa</div>
+                <div class="fs-4 fw-bold">{{ $lockedCount }}</div>
+            </div>
+        </div>
+    </div>
+
     <div class="surface rounded-4 p-3 p-lg-4 mb-4">
         <form class="row g-3 align-items-end">
             <div class="col-lg-9">

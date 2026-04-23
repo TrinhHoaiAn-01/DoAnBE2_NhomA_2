@@ -30,6 +30,8 @@ class UserController extends Controller
             'editing' => $request->filled('user')
                 ? User::query()->find($request->integer('user'))
                 : null,
+            'activeCount' => User::query()->where('status', 'active')->count(),
+            'lockedCount' => User::query()->where('status', 'locked')->count(),
         ]);
     }
 
