@@ -3,12 +3,17 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController as StoreProductController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/san-pham', [StoreProductController::class, 'index'])->name('products.index');
+Route::get('/gio-hang', [CartController::class, 'index'])->name('cart.index');
+Route::post('/gio-hang/{product}', [CartController::class, 'store'])->name('cart.store');
+Route::put('/gio-hang/{product}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/gio-hang/{product}', [CartController::class, 'destroy'])->name('cart.destroy');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/dang-nhap', [AuthController::class, 'showLogin'])->name('login');
