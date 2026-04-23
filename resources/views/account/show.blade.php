@@ -46,6 +46,7 @@
                         <div class="col-md-6">
                             <label class="form-label" for="password">Mat khau moi</label>
                             <input class="form-control @error('password') is-invalid @enderror" id="password" name="password" type="password">
+                            <div class="form-text">De trong neu ban chua muon doi mat khau.</div>
                             @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6">
